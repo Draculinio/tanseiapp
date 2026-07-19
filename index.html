@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tansei — Track your path</title>
+<meta name="description" content="Tansei is a health and fitness companion for tracking weight, BMI and daily steps, built with a gamified RPG-style experience.">
+<style>
+  :root {
+    --bg: #0D0C1D;
+    --card: #16152B;
+    --card-line: rgba(108, 92, 231, 0.25);
+    --accent: #6C5CE7;
+    --accent-soft: rgba(108, 92, 231, 0.14);
+    --gold: #E8B65A;
+    --text: #F3F2F9;
+    --text-dim: rgba(243, 242, 249, 0.62);
+    --text-faint: rgba(243, 242, 249, 0.38);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* ambient background glow, quiet, not decorative-for-its-own-sake */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 900px;
+    background: radial-gradient(circle, rgba(108,92,231,0.18) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a { color: inherit; }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 15px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  nav .cta {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--card-line);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  nav .cta:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* ---------- HERO ---------- */
+  header.hero {
+    padding: 64px 0 32px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--card-line);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 7vw, 68px);
+    margin: 0 0 18px;
+    letter-spacing: 1px;
+    font-weight: 800;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .tagline {
+    max-width: 560px;
+    margin: 0 auto 36px;
+    color: var(--text-dim);
+    font-size: 17px;
+  }
+
+  .store-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary, .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 10px 30px rgba(108,92,231,0.35);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--card-line);
+    color: var(--text);
+  }
+
+  /* ---------- XP BAR SIGNATURE ---------- */
+  .xp-strip {
+    max-width: 560px;
+    margin: 48px auto 0;
+    text-align: left;
+  }
+
+  .xp-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .xp-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 72%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+  }
+
+  /* ---------- FEATURES ---------- */
+  section.features {
+    padding: 72px 0 24px;
+  }
+
+  .section-head {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .section-head .kicker {
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .section-head h2 {
+    font-size: 30px;
+    margin: 10px 0 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 16px;
+    padding: 26px 22px;
+  }
+
+  .card .glyph {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+
+  .card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+
+  /* ---------- NOTICE ---------- */
+  .notice {
+    margin-top: 60px;
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 16px;
+    padding: 26px 28px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+
+  .notice .glyph {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notice p {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+
+  .notice strong { color: var(--text); }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    margin-top: 90px;
+    border-top: 1px solid var(--card-line);
+    padding: 40px 0 48px;
+  }
+
+  .foot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .foot-links {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .foot-links a { text-decoration: none; }
+  .foot-links a:hover { color: var(--accent); }
+
+  .foot-copy {
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    .foot-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">⏳</div>
+    TANSEI
+  </div>
+  <a class="cta" href="https://play.google.com/store/apps/details?id=com.minami.tansei" target="_blank" rel="noopener">Get the app</a>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">HEALTH &amp; FITNESS</span>
+    <h1>Track your path.<br><span>Level up</span> your health.</h1>
+    <p class="tagline">
+      Tansei turns weight tracking, BMI monitoring and daily steps into a clear, focused
+      routine — with just enough game to keep you coming back.
+    </p>
+    <div class="store-row">
+      <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.minami.tansei" target="_blank" rel="noopener">
+        ▶ Get it on Google Play
+      </a>
+      <a class="btn-ghost" href="#features">See what's inside</a>
+    </div>
+
+    <div class="xp-strip">
+      <div class="xp-label"><span>Daily goal progress</span><span>Lv. 12</span></div>
+      <div class="xp-track"><div class="xp-fill"></div></div>
+    </div>
+  </header>
+
+  <section class="features" id="features">
+    <div class="section-head">
+      <span class="kicker">What Tansei tracks</span>
+      <h2>A quiet routine, not a chore</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="glyph">⚖️</div>
+        <h3>Weight tracking</h3>
+        <p>Log your current weight and set a target, so progress over weeks and months is always visible at a glance.</p>
+      </div>
+      <div class="card">
+        <div class="glyph">📊</div>
+        <h3>BMI monitoring</h3>
+        <p>Keep an eye on your Body Mass Index alongside your weight, without needing a separate calculator.</p>
+      </div>
+      <div class="card">
+        <div class="glyph">👣</div>
+        <h3>Daily steps</h3>
+        <p>Set a walking goal that fits your life and track how consistently you hit it, day after day.</p>
+      </div>
+      <div class="card">
+        <div class="glyph">🎯</div>
+        <h3>Goal-based setup</h3>
+        <p>Choose to focus on weight, BMI, or both — Tansei adapts the interface to the goal you actually care about.</p>
+      </div>
+      <div class="card">
+        <div class="glyph">🌙</div>
+        <h3>Dark, focused design</h3>
+        <p>A calm, modern dark interface built to be checked in seconds, not stared at for minutes.</p>
+      </div>
+      <div class="card">
+        <div class="glyph">✨</div>
+        <h3>XP &amp; leveling</h3>
+        <p>Every day you stay on track earns experience — a small nudge that turns a habit into a bit of a game.</p>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div class="glyph">ℹ️</div>
+      <p>
+        <strong>Please note:</strong> Tansei is a personal tracking tool, not a medical device.
+        It does not offer diagnosis or medical advice. Talk to a healthcare professional before
+        starting any new diet, fasting routine, or exercise program. Tansei is intended for users
+        18 years of age and older.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-row">
+      <div class="foot-links">
+        <a href="https://play.google.com/store/apps/details?id=com.minami.tansei" target="_blank" rel="noopener">Google Play</a>
+        <a href="https://doc-hosting.flycricket.io/tansei-privacy-policy/d1e03474-9d82-4849-b188-c2361cf0948b/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="mailto:stackpointerex@gmail.com">Support</a>
+      </div>
+      <div class="foot-copy">© 2026 Tansei · Soifer Pablo Sebastian, Buenos Aires, Argentina</div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
